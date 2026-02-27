@@ -1,0 +1,27 @@
+@app.route("/analysis")
+def analysis():
+    df = pd.read_csv("Training.csv")
+
+    # Clean column names (VERY IMPORTANT)
+    df.columns = df.columns.str.strip()
+    df.columns = df.columns.str.lower()
+
+    # Now safely access prognosis column
+    disease_counts = df['prognosis'].value_counts().head(10)
+
+    plt.figure(figsize=(10,6))
+    disease_counts.plot(kind='bar')
+    plt.title("Top 10 Diseases")
+    plt.xlabel("Disease")
+    plt.ylabel("Count")
+    plt.xticks(rotation=45)
+
+    if not os.path.exists("static"):
+        os.makedirs("static")
+
+    chart_path = "static/disease_chart.png"
+    plt.tight_layout()
+    plt.savefig(chart_path)
+    plt.close()
+
+    return render_template("analysis.html", chart=chart_path)
